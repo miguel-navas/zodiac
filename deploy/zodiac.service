@@ -1,0 +1,25 @@
+[Unit]
+Description=Zodiac natal chart
+After=network.target
+
+[Service]
+Type=exec
+WorkingDirectory=/opt/zodiac/current
+ExecStart=/opt/zodiac/current/MapaAstral.Api
+Environment=MAPA_ASTRAL_PORT=5093
+Environment=MAPA_ASTRAL_PUBLICO=1
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_NOLOGO=1
+Environment=Logging__LogLevel__Microsoft.AspNetCore=Warning
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+UMask=0077
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/__pycache__/
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.zip
+*.tar.gz
+.agents/
+.claude/
+_bmad/
+skills-lock.json

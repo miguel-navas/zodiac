@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="dados/municipios-br.json" LogicalName="Zodiac.MunicipiosBR" />
+    <PackageReference Include="CosineKitty.AstronomyEngine" Version="2.1.19" />
+    <PackageReference Include="NodaTime" Version="3.3.6" />
+    <Compile Include="../../experimentos/calculo-natal/NatalAngles.cs" Link="NatalAngles.cs" />
+  </ItemGroup>
+</Project>

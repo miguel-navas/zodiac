@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zodiac</title><link rel="stylesheet" href="./atlas.css"><script type="module" src="./atlas.js"></script></head>
+<body><main class="shell">
+<header class="zodiac-header"><h1>Zodiac</h1></header>
+<div class="layout">
+<section class="panel inputs" aria-labelledby="form-title"><p class="eyebrow">01 / NASCIMENTO</p><h2 id="form-title">Dados do mapa</h2>
+<form id="form" autocomplete="off">
+<label for="state">Estado</label><select id="state" required disabled><option value="">Carregando estados.</option></select><div class="input-row"><label for="city">Cidade de nascimento</label><div class="city-combo"><input id="city" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" aria-describedby="city-help city-status" autocomplete="off" required disabled placeholder="Selecione o estado primeiro">
+<ul class="city-results" id="city-results" role="listbox" aria-label="Sugestões de cidade" hidden></ul>
+<input id="city-id" type="hidden"></div>
+<p class="field-note" id="city-help">Digite parte do nome e escolha uma sugestão.</p>
+<p class="field-note" id="city-status" role="status"></p></div>
+<div class="fields"><div><label for="date">Data de nascimento</label><input type="date" id="date" required min="1930-01-01" max="2050-12-31"></div><div><label for="time">Hora local</label><input type="time" id="time" required></div></div>
+<label class="check"><input type="checkbox" id="unknown"> Não sei a hora de nascimento</label>
+<fieldset id="ambiguous" hidden><legend>Qual ocorrência da hora?</legend><p>O relógio marcou esse horário duas vezes.</p><div id="offsets"></div></fieldset>
+<button type="submit" id="generate" disabled>Gerar mapa <span aria-hidden="true">↗</span></button>
+<button type="button" id="example" class="secondary" disabled>Usar exemplo fictício</button>
+</form><p id="notice" class="status" role="status" aria-live="polite"></p>
+<p class="privacy">Sem conta. Os dados são usados no cálculo local e não são salvos pelo app.</p></section>
+<section class="panel chart" aria-labelledby="chart-title"><p class="eyebrow">02 / CARTA NATAL</p><h2 id="chart-title">Roda do mapa</h2><p class="chart-convention">Zodíaco tropical · Casas por signo inteiro</p>
+<p class="chart-info" id="chart-info">Gere um mapa para ver as posições na roda.</p>
+<section class="sun-sign" id="sun-sign" aria-labelledby="sun-heading" hidden><h3 id="sun-heading">Signo solar</h3><div id="sun-sign-value"></div></section><p class="field-note historical" id="historical" hidden></p><div class="wheel-controls" id="wheel-controls" hidden><label class="check"><input type="checkbox" id="wheel-labels"> Mostrar signos e graus na mandala</label></div>
+<div class="chart-stage"><svg id="wheel" viewBox="0 0 440 440" role="group" aria-label="Roda zodiacal com os doze signos"></svg>
+<section class="angles-card" id="angles-box" aria-labelledby="angles-title" hidden>
+  <h3 id="angles-title">Ângulos do mapa</h3><dl id="angles-list"></dl>
+</section></div>
+<div id="result" hidden><p id="selection" aria-live="polite"></p>
+<section class="planet-section" aria-labelledby="planet-title">
+  <h3 id="planet-title">Planetas e Ascendente</h3>
+  <p class="chart-info" id="planet-help">Selecione um nome para destacar o ponto na mandala. O grau é contado dentro do signo.</p>
+  <table class="planet-table" aria-labelledby="planet-title" aria-describedby="planet-help">
+    <thead><tr><th scope="col">Ponto</th><th scope="col">Signo</th><th scope="col" id="planet-house">Casa</th><th scope="col" id="planet-degree">Grau</th></tr></thead>
+    <tbody id="positions"></tbody>
+  </table>
+</section>
+<details id="aspects-box" hidden><summary>Ver os aspectos principais</summary><ul id="aspects" class="aspects"></ul></details><details id="houses-box" hidden><summary>Ver as 12 casas</summary><ol class="houses" id="houses"></ol></details>
+<section class="editorial" aria-labelledby="editorial-title"><p class="eyebrow">03 / LEITURA SIMBÓLICA</p><h3 id="editorial-title">Sol, Lua e Ascendente</h3><p class="chart-info">Textos editoriais de astrologia. São temas para refletir, não diagnósticos nem previsões.</p><div id="editorial-cards"></div>
+<section class="themed" aria-labelledby="topics-title">
+  <h4 id="topics-title">Seu mapa por temas</h4>
+  <p class="chart-info">Cada leitura mostra os pontos do mapa em que se apoia. Use como reflexão, não como previsão.</p>
+  <div id="topics-grid" class="topics-grid"></div>
+  <h4 id="questions-title">Perguntas para refletir</h4>
+  <p class="chart-info">Escolha uma pergunta guiada para explorar os pontos já calculados.</p>
+  <div id="topic-questions"></div>
+</section>
+<div id="ai-box" class="reading-card ai-box" hidden><h4>Síntese com IA local <small>Opcional</small></h4><p>Usa só os três signos calculados, sem nome, data, hora ou cidade.</p><button type="button" class="secondary" id="ai-button">Gerar síntese com Ollama</button><p id="ai-status" class="reading-note" role="status" aria-live="polite"></p><div id="ai-output"></div></div>
+</section>
+</div></section>
+</div><footer>Leitura simbólica · Dados municipais: <a href="https://github.com/kelvins/municipios-brasileiros">Municípios Brasileiros</a> · Fusos: <a href="https://www.iana.org/time-zones">IANA</a> · Classificações regionais: <a href="https://www.openstreetmap.org/copyright">© colaboradores do OpenStreetMap</a> e <a href="https://github.com/evansiroky/timezone-boundary-builder">Timezone Boundary Builder</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>) · <a href="https://github.com/miguel-navas/zodiac/tree/main/src/MapaAstral.Api/dados">Catálogo e fontes</a>.</footer>
+</main></body></html>
