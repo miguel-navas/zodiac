@@ -292,9 +292,46 @@ function limparSintese(){
   byId("ai-button").disabled=false;byId("ai-status").textContent="";
   byId("ai-output").replaceChildren();byId("ai-box").hidden=true;
 }
+function mostrarSintese(out,sintese,map){
+  const h=document.createElement("h4"), p=document.createElement("p"), q=document.createElement("p");
+  h.textContent=sintese.titulo;p.textContent=sintese.texto;
+  q.textContent=sintese.pergunta;q.className="reading-note";
+  const nav=document.createElement("nav");
+  nav.className="ai-refs";nav.setAttribute("aria-label","Posições usadas na síntese");
+  for(const ref of sintese.referencias){
+    const link=document.createElement("a");link.href="#leitura-"+ref.id;link.textContent=ref.label;
+    link.onclick=e=>{e.preventDefault();select(ref.id,map);const card=byId("leitura-"+ref.id);card.scrollIntoView({block:"center"});card.focus({preventScroll:true});};
+    nav.append(link);
+  }
+  out.append(h,p,nav,q);
+}
+const synthesisBox=byId("ai-box"), synthesisLabel=synthesisBox.querySelector("h4");
+const synthesisIntro=synthesisBox.querySelector("p");
+const localHeading=Array.from(synthesisLabel.childNodes).map(node=>node.cloneNode(true));
+const localIntro=synthesisIntro.textContent;
+function mostrarSintesePublica(map){
+  synthesisLabel.textContent="Síntese combinada";
+  synthesisIntro.textContent="Leitura simbólica de Sol, Lua e Ascendente, criada pelo próprio Zodiac, sem IA.";
+  synthesisBox.hidden=false;
+  const button=byId("ai-button"), status=byId("ai-status");
+  button.hidden=true;button.onclick=null;
+  if(map.precisao!=="hora"){
+    status.textContent="A síntese combinada precisa do Ascendente. Sem hora de nascimento, as leituras individuais continuam disponíveis.";
+    return;
+  }
+  const ordem=["sol","lua","ascendente"];
+  const elementos=new Set(ordem.map(role=>zodiacIds.indexOf(map[role]?.signoId)%4));
+  const sintese=comporSintese(map,{ordem,foco:elementos.size===3?"equilibrio":"cotidiano"});
+  if(sintese) mostrarSintese(byId("ai-output"),sintese,map);
+  else status.textContent="A síntese não está disponível para este mapa.";
+}
 function ligarSintese(map){
   limparSintese();
-  const box=byId("ai-box");if(map.leituraLocal===false)return;box.hidden=false;
+  if(map.leituraLocal===false){mostrarSintesePublica(map);return;}
+  synthesisLabel.replaceChildren(...localHeading.map(node=>node.cloneNode(true)));
+  synthesisIntro.textContent=localIntro;
+  synthesisBox.hidden=false;
+  byId("ai-button").hidden=false;
   const button=byId("ai-button"), status=byId("ai-status");
   button.disabled=map.precisao!=="hora";
   if(button.disabled){status.textContent="A síntese local precisa da hora de nascimento. As leituras acima continuam disponíveis.";button.onclick=null;return;}
@@ -311,17 +348,7 @@ function ligarSintese(map){
       const plan=await res.json();if(turn!==aiSeq)return;
       const sintese=plan.modo==="ollama"?comporSintese(map,plan):null;
       if(!sintese)throw new Error();
-      const h=document.createElement("h4"), p=document.createElement("p"), q=document.createElement("p");
-      h.textContent=sintese.titulo;p.textContent=sintese.texto;
-      q.textContent=sintese.pergunta;q.className="reading-note";
-      const nav=document.createElement("nav");
-      nav.className="ai-refs";nav.setAttribute("aria-label","Posições usadas na síntese");
-      for(const ref of sintese.referencias){
-        const link=document.createElement("a");link.href="#leitura-"+ref.id;link.textContent=ref.label;
-        link.onclick=e=>{e.preventDefault();select(ref.id,map);const card=byId("leitura-"+ref.id);card.scrollIntoView({block:"center"});card.focus({preventScroll:true});};
-        nav.append(link);
-      }
-      out.append(h,p,nav,q);
+      mostrarSintese(out,sintese,map);
       status.textContent="Síntese organizada pelo Ollama local, com textos revisados do app.";
     }catch{if(turn===aiSeq)status.textContent="A síntese local não está disponível agora. A leitura simbólica continua acima.";}
     finally{clearTimeout(timer);if(turn===aiSeq){button.disabled=false;aiRequest=null;}}
