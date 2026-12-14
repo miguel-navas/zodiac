@@ -10,7 +10,7 @@ Environment=MAPA_ASTRAL_PORT=5093
 Environment=MAPA_ASTRAL_PUBLICO=1
 Environment=ASPNETCORE_ENVIRONMENT=Production
 Environment=DOTNET_NOLOGO=1
-Environment=Logging__LogLevel__Microsoft.AspNetCore=Warning
+Environment=Logging__LogLevel__Default=Warning
 DynamicUser=yes
 NoNewPrivileges=yes
 PrivateTmp=yes
