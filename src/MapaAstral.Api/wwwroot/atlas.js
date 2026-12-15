@@ -410,7 +410,9 @@ function clearMap() { renderSun(null); shownMap=null; byId("historical").hidden=
 function show(map, input) { renderSun(map.sol); shownMap=map; byId("wheel-controls").hidden=map.precisao!=="hora";
   const historical=byId("historical");
   historical.hidden=!map.fusoHistoricoEstimado;
-  historical.textContent="Fuso histórico estimado: antes de 1970 os registros regionais podem ser incompletos. O mapa usa a localização atual da sede, e uma diferença de horário pode mudar Ascendente e casas."; renderAngles(map.angulos);
+  historical.textContent=map.fusoMunicipalEstimado
+    ?"Fuso histórico estimado: o horário local desta cidade não está confirmado para a data informada. O mapa usa o fuso-base do catálogo; uma hora de diferença pode mudar o Ascendente e as casas ou os signos possíveis quando a hora não foi informada."
+    :"Fuso histórico estimado: antes de 1970 os registros regionais podem ser incompletos. O mapa usa a localização atual da sede, e uma diferença de horário pode mudar Ascendente e casas."; renderAngles(map.angulos);
   draw(map);cards.clear();positions.replaceChildren();
   byId("chart-info").textContent=map.precisao==="hora"?"Selecione uma posição na roda ou na lista.":"Sem hora: a lista mostra os signos possíveis. Não há graus, Ascendente nem casas na roda.";
   const [year,month,day]=input.data.split("-");

@@ -38,18 +38,19 @@ app.MapGet("/api/v1/cidades", (string? uf) =>
 app.MapPost("/api/v1/mapas", (Pedido p) => {
     if (p.CidadeId is null || !cidades.TryGetValue(p.CidadeId, out var cidade))
         return Erro(400, "cidade-nao-suportada", "Selecione uma cidade da lista do piloto.");
-    var zone = fusos[(cidade.Uf, cidade.Fuso)];
     var parsed = LocalDatePattern.Iso.Parse(p.Data ?? "");
     if (!parsed.Success || parsed.Value.Year is < 1930 or > 2050)
         return Erro(400, "data-invalida", "Informe uma data ISO (AAAA-MM-DD) entre 1930 e 2050.");
     var date = parsed.Value;
-    var fusoHistoricoEstimado = date.Year < 1970;
+    var (zone, fusoCalculado, fusoMunicipalEstimado) = FusoHistorico.ParaData(cidade, date, fusos[(cidade.Uf, cidade.Fuso)]);
+    var fusoHistoricoEstimado = date.Year < 1970 || fusoMunicipalEstimado;
+    var cidadeCalculada = (cidade with { Fuso = fusoCalculado }).Resumo();
     if (p.Hora is null) {
         if (p.OffsetMinutos.HasValue) return Erro(400, "offset-sem-hora", "Informe a hora antes de escolher o deslocamento.");
         var start = zone.AtStartOfDay(date).ToInstant();
         var end = zone.AtStartOfDay(date.PlusDays(1)).ToInstant();
         return Results.Ok(new {
-            precisao = "dia", cidade = cidade.Resumo(), fusoHistoricoEstimado, leituraLocal, convencoes = conventions, instanteUtc = (string?)null,
+            precisao = "dia", cidade = cidadeCalculada, fusoHistoricoEstimado, fusoMunicipalEstimado, leituraLocal, convencoes = conventions, instanteUtc = (string?)null,
             janelaUtc = new { inicio = Iso(start), fimExclusivo = Iso(end) },
             sol = NoDia(start, end, Sol), lua = NoDia(start, end, Lua),
             planetas = Planetas.Oito.Select(c => new { c.Id, c.Nome, signos = PlanetaNoDia(start,end,c.Efemeride) }).ToArray(),
@@ -75,7 +76,7 @@ app.MapPost("/api/v1/mapas", (Pedido p) => {
     var pontos = new[] { (Id: "sol", sol.Longitude), (Id: "lua", lua.Longitude) }
         .Concat(planetas.Select(c => (c.Id, c.posicao.Longitude))).ToArray();
     return Results.Ok(new {
-        precisao = "hora", cidade = cidade.Resumo(), fusoHistoricoEstimado, leituraLocal, convencoes = conventions, instanteUtc = Iso(instant), offsetMinutos = Minutos(selected),
+        precisao = "hora", cidade = cidadeCalculada, fusoHistoricoEstimado, fusoMunicipalEstimado, leituraLocal, convencoes = conventions, instanteUtc = Iso(instant), offsetMinutos = Minutos(selected),
         sol, lua, ascendente = Exata(angles.Ascendant), planetas,
         angulos = new {
             ascendente = Exata(angles.Ascendant), meioDoCeu = Exata(angles.Midheaven),

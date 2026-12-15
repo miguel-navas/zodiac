@@ -3,6 +3,17 @@ using NodaTime.TimeZones;
 
 internal static class FusoHistorico
 {
+    // Evidence boundary (TSE 2022), not an asserted clock transition.
+    private static readonly LocalDate InicioEvidenciaAm = new(2022, 10, 2);
+    private static readonly DateTimeZone OesteAm = DateTimeZoneProviders.Tzdb["America/Eirunepe"];
+
+    internal static (DateTimeZone Zona, string Id, bool Estimado) ParaData(Cidade cidade, LocalDate data, DateTimeZone fusoBase)
+    {
+        if (cidade.Uf != "AM" || cidade.Id is not ("1300060" or "1301951" or "1302306" or "1303908"))
+            return (fusoBase, cidade.Fuso, false);
+        return data >= InicioEvidenciaAm ? (OesteAm, OesteAm.Id, false) : (fusoBase, cidade.Fuso, true);
+    }
+
     internal static DateTimeZone Resolver(string uf, string fuso)
     {
         var tz = DateTimeZoneProviders.Tzdb[fuso];

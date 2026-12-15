@@ -27,3 +27,7 @@
 - [x] 6.1 Embutir o catálogo brasileiro e filtrar com autocomplete acessível.
 - [x] 6.2 Aceitar datas desde 1930 e apresentar aviso de precisão do fuso histórico.
 - [x] 6.3 Verificar exemplos fictícios de 1930, horário de verão de 1931 e 1963 e fusos regionais de AM, PA, PE e MT.
+
+## 7. Correção de fuso no Amazonas
+- [x] 7.1 Aplicar o fuso observado nos quatro códigos IBGE a partir da evidência moderna e sinalizar datas anteriores como estimadas.
+- [x] 7.2 Verificar hora conhecida, janela do dia, cidades de controle e datas históricas com exemplos fictícios.

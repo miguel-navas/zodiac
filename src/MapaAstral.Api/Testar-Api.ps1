@@ -78,6 +78,25 @@ try {
     Check ($rbNow.offsetMinutos -eq -300 -and ([DateTimeOffset]$rbNow.instanteUtc).UtcDateTime -eq ([DateTimeOffset]'2024-04-09T02:00:00Z').UtcDateTime -and $rbOld.offsetMinutos -eq -240) 'Acre: mudanca historica de UTC-4 para UTC-5'
     $manaus = (Post '2024-04-08' '21:00' $null 'manaus-am').Content | ConvertFrom-Json
     Check ($manaus.offsetMinutos -eq -240 -and ([DateTimeOffset]$manaus.instanteUtc).UtcDateTime -eq ([DateTimeOffset]'2024-04-09T01:00:00Z').UtcDateTime) 'Manaus: UTC-4'
+    $excecoes = @('1300060','1301951','1302306','1303908')
+    foreach ($id in ($excecoes + @('1304062','manaus-am','1300706','1302405','1303502'))) {
+        $oeste = $id -in ($excecoes + @('1304062'))
+        $zona = if ($oeste) { 'America/Eirunepe' } else { 'America/Manaus' }
+        $delta = if ($oeste) { -300 } else { -240 }
+        $diaUtc = ([DateTimeOffset]'2026-10-04T00:00:00Z').AddMinutes(-$delta)
+        $m = (Post '2026-10-04' '10:00' $null $id).Content | ConvertFrom-Json
+        $d = (Post '2026-10-04' $null $null $id).Content | ConvertFrom-Json
+        Check ($m.cidade.fuso -eq $zona -and $m.offsetMinutos -eq $delta -and !$m.fusoHistoricoEstimado -and ([DateTimeOffset]$m.instanteUtc) -eq $diaUtc.AddHours(10)) "Amazonas com hora: $id"
+        Check ($d.cidade.fuso -eq $zona -and !$d.fusoHistoricoEstimado -and ([DateTimeOffset]$d.janelaUtc.inicio) -eq $diaUtc -and ([DateTimeOffset]$d.janelaUtc.fimExclusivo) -eq $diaUtc.AddDays(1) -and $null -eq $d.ascendente) "Amazonas sem hora: $id"
+    }
+    foreach ($id in $excecoes) {
+        $old = (Post '2015-03-20' '10:00' $null $id).Content | ConvertFrom-Json
+        $overlap = (Post '2009-07-01' '10:00' $null $id).Content | ConvertFrom-Json
+        $before = (Post '2022-10-01' $null $null $id).Content | ConvertFrom-Json
+        $first = (Post '2022-10-02' $null $null $id).Content | ConvertFrom-Json
+        Check ($old.fusoHistoricoEstimado -and $old.fusoMunicipalEstimado -and $old.offsetMinutos -eq -240 -and ([DateTimeOffset]$overlap.instanteUtc) -eq [DateTimeOffset]'2009-07-01T14:00:00Z') "Amazonas fuso-base estimado: $id"
+        Check ($before.fusoMunicipalEstimado -and ([DateTimeOffset]$before.janelaUtc.fimExclusivo) -eq [DateTimeOffset]'2022-10-02T04:00:00Z' -and !$first.fusoHistoricoEstimado -and ([DateTimeOffset]$first.janelaUtc.inicio) -eq [DateTimeOffset]'2022-10-02T05:00:00Z') "Amazonas limite de evidencia: $id"
+    }
     $rec = (Post '2024-04-08' '21:00' $null 'recife-pe').Content | ConvertFrom-Json
     $sp = (Post '2024-04-08' '21:00' $null).Content | ConvertFrom-Json
     Check ($rec.instanteUtc -eq $sp.instanteUtc -and $rec.sol.longitude -eq $sp.sol.longitude -and [math]::Abs($rec.ascendente.longitude - $sp.ascendente.longitude) -gt 1) 'Mesmo instante em Recife e Sao Paulo: Sol igual, Ascendente distinto'

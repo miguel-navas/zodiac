@@ -7,3 +7,9 @@
 - Histórico dos relógios: Noda Time/TZDB, e ajuste de 1963 para DF, GO, PR, SC e RS conforme os Decretos 52.700 e 53.071, documentados pelo [Observatório Nacional](https://www.gov.br/observatorio/pt-br/assuntos/areas-de-atuacao/tempo-e-frequencia/horario-de-verao).
 - Antes de 1970, o aplicativo sinaliza uma estimativa: [a IANA informa que dados anteriores a 1970 podem não representar toda a região](https://www.iana.org/time-zones/theory). As fronteiras geográficas modernas não garantem qual horário foi registrado em uma sede histórica.
 - Regenerar: coloque os arquivos versionados municipios.csv e timezones.geojson.zip em uma pasta e execute gerar-catalogo.py com Python 3, passando a pasta e o caminho do JSON de saída. O script valida os hashes SHA-256, as 27 UFs, a unicidade dos registros e exige uma única classificação geográfica por sede em AM e PA. Revise a saída antes de substituir municipios-br.json.
+
+## Exceções do oeste do Amazonas
+
+Para Amaturá (1300060), Itamarati (1301951), Jutaí (1302306) e São Paulo de Olivença (1303908), a API usa America/Eirunepe desde 02/10/2022, limite de evidência do [TSE](https://www.tse.jus.br/comunicacao/noticias/2022/Setembro/eleicoes-2022-tudo-o-que-voce-precisa-saber-para-votar-no-domingo-2), corroborado pelo [TRE-AM em 2026](https://www.tre-am.jus.br/comunicacao/noticias/2026/Setembro/eleitorado-do-amazonas-deve-ficar-atento-aos-horarios-de-votacao-nas-eleicoes-2026). O limite não afirma uma transição do relógio; o [decreto de Amaturá de 2017](https://www.diariomunicipal.com.br/aam/download/edicao/174EDB15#page=1) trata de horários de funcionamento, não do instante de transição civil.
+
+Antes desse limite, o cálculo usa o fuso-base com aviso de estimativa, inclusive após 1970. A lista de localidades exibe o fuso-base; o mapa informa o fuso utilizado na data. A regra também vale sem hora informada.
